@@ -10,14 +10,14 @@ const PORT = 3001;
 app.use(cors());
 app.use(express.json());
 
-// ---------- Utility: Safe JSON read ----------
+// Utility: safe JSON read
 function readJSON(filePath, defaultValue = []) {
   if (!fs.existsSync(filePath)) return defaultValue;
   try {
     const raw = fs.readFileSync(filePath, 'utf8');
     const data = JSON.parse(raw);
 
-    // If reading users.json and empty, add sample users
+    // If users.json empty, add sample users
     if (filePath === './users.json' && data.length === 0) {
       const sampleUsers = [
         { id: 1, name: "Admin User", email: "admin@example.com", password: "1234", role: "admin", level: 10, contactNumber: "1234567890", createdAt: new Date().toISOString() },
@@ -34,13 +34,12 @@ function readJSON(filePath, defaultValue = []) {
   }
 }
 
-// ---------- File paths ----------
+// File paths
 const USERS_PATH = './users.json';
 const ROLES_PATH = './roles.json';
 
-// ---------- SQLite Database for attendance ----------
+// SQLite DB for attendance
 const db = new sqlite3.Database('./database.db');
-
 db.serialize(() => {
   db.run(`
     CREATE TABLE IF NOT EXISTS attendance (
@@ -53,11 +52,10 @@ db.serialize(() => {
   `);
 });
 
-// ---------- Attendance endpoint ----------
+// Attendance endpoint
 app.post('/attendance', (req, res) => {
   const { name, role, level } = req.body;
   const now = new Date().toISOString();
-
   db.run(
     `INSERT INTO attendance (name, role, level, lastAttendance) VALUES (?, ?, ?, ?)`,
     [name, role, level, now],
@@ -68,15 +66,12 @@ app.post('/attendance', (req, res) => {
   );
 });
 
-// ---------- Users endpoints ----------
-
-// Get all users
+// Users endpoints
 app.get('/api/users', (req, res) => {
   const users = readJSON(USERS_PATH);
   res.json(users);
 });
 
-// Add new user
 app.post('/api/users', (req, res) => {
   const { name, email, password, role, level, contactNumber } = req.body;
   const users = readJSON(USERS_PATH);
@@ -98,11 +93,21 @@ app.post('/api/users', (req, res) => {
 
   users.push(newUser);
   fs.writeFileSync(USERS_PATH, JSON.stringify(users, null, 2));
-
   res.json({ message: 'User added', user: newUser });
 });
 
-// Delete user
+app.put('/api/users/:id', (req, res) => {
+  const users = readJSON(USERS_PATH);
+  const id = parseInt(req.params.id);
+  const index = users.findIndex(u => u.id === id);
+  if (index === -1) return res.status(404).json({ message: 'User not found' });
+
+  const updatedUser = { ...users[index], ...req.body, id };
+  users[index] = updatedUser;
+  fs.writeFileSync(USERS_PATH, JSON.stringify(users, null, 2));
+  res.json({ message: 'User updated', user: updatedUser });
+});
+
 app.delete('/api/users/:id', (req, res) => {
   const users = readJSON(USERS_PATH);
   const id = parseInt(req.params.id);
@@ -120,18 +125,18 @@ app.post('/api/login', (req, res) => {
   res.json({ id: user.id, name: user.name, role: user.role });
 });
 
-// Get roles
+// Roles endpoint
 app.get('/api/roles', (req, res) => {
   const roles = readJSON(ROLES_PATH);
   res.json(roles);
 });
 
-// Test root
+// Root test
 app.get('/', (req, res) => {
   res.send('Media Platform Backend Running');
 });
 
-// ---------- Start server ----------
+// Start server
 app.listen(PORT, () => {
   console.log(`Server running on port ${PORT}`);
 });

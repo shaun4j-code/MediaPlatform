@@ -1,10 +1,22 @@
 [
   {
     "id": 1,
-    "name": "Super Admin",
-    "email": "admin@church.com",
-    "password": "SecureP@ss123",
-    "role": "superadmin",
-    "createdAt": "2025-12-13T21:36:41.771Z"
+    "name": "Admin User",
+    "email": "admin@example.com",
+    "password": "1234",
+    "role": "admin",
+    "level": 10,
+    "contactNumber": "1234567890",
+    "createdAt": "2025-12-14T00:00:00.000Z"
+  },
+  {
+    "id": 2,
+    "name": "Desk User",
+    "email": "desk@example.com",
+    "password": "1234",
+    "role": "desk",
+    "level": 5,
+    "contactNumber": "0987654321",
+    "createdAt": "2025-12-14T00:00:00.000Z"
   }
 ]
