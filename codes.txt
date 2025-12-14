@@ -1,0 +1,4 @@
+
+C:\MediaPlatform\backend>node server.js 
+
+C:\MediaPlatform\frontend>npm start

@@ -1,0 +1,8 @@
+[
+  { "role": "superadmin", "levels": ["junior", "mid", "senior"] },
+  { "role": "media", "levels": ["junior", "mid", "senior"] },
+  { "role": "sound", "levels": ["junior", "mid", "senior"] },
+  { "role": "usher", "levels": ["junior", "mid", "senior"] },
+  { "role": "musician", "levels": ["junior", "mid", "senior"] },
+  { "role": "worship_leader", "levels": ["junior", "mid", "senior"] }
+]
